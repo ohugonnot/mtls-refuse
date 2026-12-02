@@ -60,6 +60,9 @@ func (r *Revocation) Load(der []byte) error {
 	if signer == nil {
 		return errors.New("liste signée par aucune autorité de confiance")
 	}
+	if rl.Number == nil {
+		return errors.New("liste sans numéro : impossible de refuser un retour en arrière")
+	}
 	if !rl.NextUpdate.After(r.now()) {
 		return errors.New("liste déjà périmée")
 	}

@@ -44,6 +44,7 @@ docker run --rm -v "$PWD":/src -w /src golang:1.26 sh -c 'go vet ./... && go tes
 | Sans middleware, une connexion ouverte continue de servir après révocation ; avec, la requête suivante reçoit 403 | Vérifié | `TestKeepAliveNeedsPerRequestCheck` (TLS 1.2, une seule poignée de main) |
 | Une liste signée par une autre clé est refusée et ne change rien, même avec le nom de la bonne autorité | Vérifié | `TestForgedCRLIsRejectedAndChangesNothing` |
 | Une liste plus ancienne (numéro inférieur) est refusée, le certificat reste révoqué | Vérifié | `TestRolledBackCRLIsRejected` |
+| Une liste sans numéro (AC mal configurée) est refusée, au premier chargement comme ensuite, sans faire tomber le serveur | Vérifié | `TestUnnumberedCRLIsRejected` |
 | Une liste périmée, ou l'absence de liste, ferme au lieu d'ouvrir | Vérifié | `TestStaleCRLFailsClosed`, `TestNoCRLFailsClosed` |
 | Révoquer le numéro de série 7 d'une autorité ne révoque pas le 7 d'une autre autorité de même nom | Vérifié | `TestSameSerialInTwoAuthorities` |
 | Chacune des dix mutations est attrapée, et la révocation déplacée dans `VerifyPeerCertificate` n'est attrapée que par le test de reprise | Vérifié | `./mutations.sh`, essai du 06/11/2026 sur Go 1.24.13 et Go 1.26.10 |

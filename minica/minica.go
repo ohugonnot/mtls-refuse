@@ -121,3 +121,9 @@ func (ca *CA) CRL(revoked []*x509.Certificate, number int64, thisUpdate, nextUpd
 	}
 	return x509.CreateRevocationList(rand.Reader, tpl, ca.Cert, ca.key)
 }
+
+// UnnumberedCRL signe une liste sans numéro (pas d'extension CRL Number), comme en produit une AC mal
+// configurée : x509.CreateRevocationList l'interdit, l'ancienne API CreateCRL le permet encore.
+func (ca *CA) UnnumberedCRL(thisUpdate, nextUpdate time.Time) ([]byte, error) {
+	return ca.Cert.CreateCRL(rand.Reader, ca.key, nil, thisUpdate, nextUpdate) //nolint:staticcheck // the only way to build a CRL without a number
+}

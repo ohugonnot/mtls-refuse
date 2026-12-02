@@ -115,6 +115,23 @@ func TestRolledBackCRLIsRejected(t *testing.T) {
 	}
 }
 
+func TestUnnumberedCRLIsRejected(t *testing.T) {
+	e := newEnv(t, option{})
+	now := time.Now()
+	unnumbered := must1(e.trusted.UnnumberedCRL(now.Add(-time.Minute), now.Add(time.Hour)))
+	// Sans numéro, impossible de savoir si la liste est plus récente : elle est refusée, au premier
+	// chargement comme après une liste numérotée, sans faire tomber le serveur.
+	if err := e.rev.Load(unnumbered); err == nil {
+		t.Fatal("une liste sans numéro a été acceptée au premier chargement")
+	}
+	if err := e.loadCRL(e.trusted, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.rev.Load(unnumbered); err == nil {
+		t.Fatal("une liste sans numéro a remplacé la liste numéro 1")
+	}
+}
+
 func TestStaleCRLFailsClosed(t *testing.T) {
 	e := newEnv(t, option{})
 	cert, _ := must2(e.trusted.Issue(minica.LeafOptions{CommonName: "alice"}))
